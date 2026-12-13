@@ -1,0 +1,10 @@
+/* হালকা 3D ইফেক্ট — বন্ধ করতে index.html থেকে tilt3d.css ও tilt3d.js সরিয়ে দিন */
+@media (prefers-reduced-motion:no-preference){
+  .hero .plate-wrap{transform-style:preserve-3d;
+    transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition:transform .45s ease-out}
+  .hero .ring{translate:0 0 -30px}
+  .hero .plate{translate:0 0 20px}
+  .hero .tag-float{translate:0 0 55px}
+  .t3d-on{transition:transform .4s ease-out,box-shadow .3s ease,opacity .8s ease!important}
+}
