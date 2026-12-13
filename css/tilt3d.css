@@ -11,3 +11,15 @@ html.t3d.t3d-touch .hero .plate-wrap{animation:t3dSway 6s ease-in-out infinite a
   to{transform:perspective(900px) rotateX(-5deg) rotateY(16deg)}}
 .t3d-on{transition:transform .4s ease-out,box-shadow .3s ease,opacity .8s ease!important}
 .t3d-btn{font-size:13px;font-weight:700}
+
+/* মোবাইলে স্ক্রল মসৃণ রাখতে ভারী ইফেক্ট বন্ধ (না হলে পেজ কেটে কেটে আঁকা হতে পারে) */
+@media (max-width:900px){
+  body::before{display:none!important}
+  .chart-card,.track-shell,.recipe,.ms-shell,.rem-shell{opacity:1!important;transform:none!important;filter:none!important;
+    transition:none!important;animation:none!important;box-shadow:none!important}
+  .chart-card::before,.track-shell::before{display:none}
+  header,.app-tabs,.field input,.field select,.rtools input,.rtools select,.rem-item input{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  header,.app-tabs{background:#fff7fb!important}
+  :root[data-theme="dark"] header,:root[data-theme="dark"] .app-tabs{background:#1d1233!important}
+}
