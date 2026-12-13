@@ -6,7 +6,10 @@
   var CARDS = '.pcard,.stage-card,.tip,.sum,.src,.side-box,.check,.chip,.callout,.notice,.warn,' +
     '.track-item,.ms-item,.ms-group,.rem-item,.chart-card,.recipe,.track-shell,.ms-shell,.rem-shell';
   var wrap = document.querySelector('.hero .plate-wrap');
-  var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+  /* অনেক ফোন hover সাপোর্ট দেখায়, তাই টাচ পয়েন্ট দিয়েও চেনা হয় */
+  var touch = navigator.maxTouchPoints > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  if (touch) document.documentElement.classList.add('t3d-touch');
+  var gx = 0; /* ফোন কতটা ডানে-বামে কাত */
   var active = null, queued = false;
 
   function clamp(v) { return Math.max(-0.5, Math.min(0.5, v)); }
@@ -60,12 +63,15 @@
   function onScroll() {
     queued = false;
     var vh = window.innerHeight;
+    var i = 0;
     [].forEach.call(document.querySelectorAll(CARDS), function (el) {
       var r = el.getBoundingClientRect();
-      if (!r.height || r.bottom < 0 || r.top > vh || r.height > vh * 0.45) return;
+      if (el === active || !r.height || r.bottom < 0 || r.top > vh) return;
       var d = clamp((r.top + r.height / 2 - vh / 2) / vh);
-      /* মাঝখানে সোজা, উপরে-নিচে গেলে হালকা কাত */
-      set(el, -d * 18, 0);
+      var side = i++ % 2 ? -1 : 1;
+      /* বড় বক্সে খুব হালকা, ছোট কার্ডে স্পষ্ট */
+      if (r.height > vh * 0.6) set(el, -d * 3, gx * 3);
+      else set(el, -d * 24, side * 6 + gx * 14);
     });
   }
   function queue() {
@@ -75,9 +81,10 @@
   document.addEventListener('click', function () { setTimeout(queue, 100); });
   queue();
 
-  /* ফোন কাত করলে প্লেট নড়বে */
-  if (wrap) window.addEventListener('deviceorientation', function (e) {
-    if (e.gamma == null || window.pageYOffset > window.innerHeight) return;
-    tiltHero(clamp(e.gamma / 60), clamp(((e.beta || 0) - 45) / 60));
+  /* ফোন কাত করলে কার্ডও কাত হয় */
+  window.addEventListener('deviceorientation', function (e) {
+    if (e.gamma == null) return;
+    var v = clamp(e.gamma / 60);
+    if (Math.abs(v - gx) > 0.03) { gx = v; queue(); }
   });
 })();
