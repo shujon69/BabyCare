@@ -31,7 +31,7 @@
   var touch = navigator.maxTouchPoints > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   if (touch) document.documentElement.classList.add('t3d-touch');
   var gx = 0, gy = 0, idle = 0; /* ফোন কতটা ডানে-বামে কাত */
-  var active = null, queued = false;
+  var active = null;
 
   function clamp(v) { return Math.max(-0.5, Math.min(0.5, v)); }
 
@@ -51,11 +51,12 @@
   /* মাউস/আঙুল যেদিকে, কার্ড সেদিকে হেলে */
   function move(e) {
     var el = e.target.closest && e.target.closest(CARDS);
+    if (el && el.offsetHeight > 320) el = null;
     if (el !== active && active) clear(active);
     active = el;
     if (el) {
       var r = el.getBoundingClientRect();
-      var max = r.height > 400 ? 2 : 12;
+      var max = r.width > 500 ? 4 : 10;
       set(el, -clamp((e.clientY - r.top) / r.height - 0.5) * max, clamp((e.clientX - r.left) / r.width - 0.5) * max);
     }
     if (wrap) {
@@ -72,18 +73,19 @@
   function mouse(e) { if (e.pointerType !== 'touch') move(e); }
   document.addEventListener('pointermove', mouse, { passive: true });
 
-  /* ফিঙ্গার যেদিকে, কার্ড সেদিকে হেলে (স্ক্রল করার সময়ও) */
-  function finger(e) {
+  /* কার্ডে আঙুল ছুঁলে সেদিকে হেলে; স্ক্রল শুরু হলেই সোজা হয়ে যায় */
+  var sx = 0, sy = 0;
+  document.addEventListener('touchstart', function (e) {
     var t = e.touches[0];
-    var el = t && document.elementFromPoint(t.clientX, t.clientY);
-    if (!el) return;
-    hold();
-    move({ target: el, clientX: t.clientX, clientY: t.clientY });
-  }
-  document.addEventListener('touchstart', finger, { passive: true });
-  document.addEventListener('touchmove', finger, { passive: true });
+    sx = t.clientX; sy = t.clientY;
+    move({ target: e.target, clientX: sx, clientY: sy });
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    var t = e.touches[0];
+    if (Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8) release();
+  }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (n) {
-    document.addEventListener(n, function () { release(); queue(); }, { passive: true });
+    document.addEventListener(n, release, { passive: true });
   });
 
   /* আঙুল বা ফোন নড়লে প্লেটের নিজের দোল থামে, ৩ সেকেন্ড পর আবার শুরু */
@@ -98,29 +100,7 @@
     if (wrap) tiltHero(0, 0);
   });
 
-  /* মোবাইলে স্ক্রল করলে ছোট কার্ডগুলো 3D-তে ঘোরে */
-  function onScroll() {
-    queued = false;
-    var vh = window.innerHeight;
-    var i = 0;
-    [].forEach.call(document.querySelectorAll(CARDS), function (el) {
-      var r = el.getBoundingClientRect();
-      if (el === active || !r.height || r.bottom < 0 || r.top > vh) return;
-      var d = clamp((r.top + r.height / 2 - vh / 2) / vh);
-      var side = i++ % 2 ? -1 : 1;
-      /* বড় বক্সে খুব হালকা, ছোট কার্ডে স্পষ্ট */
-      if (r.height > vh * 0.6) set(el, -d * 3, gx * 3);
-      else set(el, -d * 24 - gy * 12, side * 6 + gx * 16);
-    });
-  }
-  function queue() {
-    if (touch && !queued) { queued = true; window.requestAnimationFrame(onScroll); }
-  }
-  window.addEventListener('scroll', queue, { passive: true });
-  document.addEventListener('click', function () { setTimeout(queue, 100); });
-  queue();
-
-  /* ফোন কাত করলে প্লেট ও কার্ড কাত হয় */
+  /* ফোন কাত করলে উপরের প্লেট কাত হয় */
   window.addEventListener('deviceorientation', function (e) {
     if (e.gamma == null) return;
     var x = clamp(e.gamma / 60), y = clamp(((e.beta || 0) - 45) / 60);
@@ -128,6 +108,5 @@
     gx = x; gy = y;
     hold();
     if (wrap && window.pageYOffset < window.innerHeight) tiltHero(gx, gy);
-    queue();
   });
 })();
