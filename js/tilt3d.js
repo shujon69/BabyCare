@@ -74,18 +74,20 @@
   document.addEventListener('pointermove', mouse, { passive: true });
 
   /* কার্ডে আঙুল ছুঁলে সেদিকে হেলে; স্ক্রল শুরু হলেই সোজা হয়ে যায় */
-  var sx = 0, sy = 0;
+  var sx = 0, sy = 0, wait = 0;
   document.addEventListener('touchstart', function (e) {
     var t = e.touches[0];
     sx = t.clientX; sy = t.clientY;
-    move({ target: e.target, clientX: sx, clientY: sy });
+    var target = e.target;
+    clearTimeout(wait);
+    wait = setTimeout(function () { move({ target: target, clientX: sx, clientY: sy }); }, 160);
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     var t = e.touches[0];
-    if (Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8) release();
+    if (Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8) { clearTimeout(wait); release(); }
   }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (n) {
-    document.addEventListener(n, release, { passive: true });
+    document.addEventListener(n, function () { clearTimeout(wait); release(); }, { passive: true });
   });
 
   /* আঙুল বা ফোন নড়লে প্লেটের নিজের দোল থামে, ৩ সেকেন্ড পর আবার শুরু */
