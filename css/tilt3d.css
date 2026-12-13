@@ -1,14 +1,13 @@
 /* হালকা 3D ইফেক্ট — বন্ধ করতে index.html থেকে tilt3d.css ও tilt3d.js সরিয়ে দিন */
-@media (prefers-reduced-motion:no-preference){
-  .hero .plate-wrap{transform-style:preserve-3d;
-    transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
-    transition:transform .45s ease-out}
-  .hero .ring{translate:0 0 -30px}
-  .hero .plate{translate:0 0 20px}
-  .hero .tag-float{translate:0 0 55px}
-  /* মোবাইলে উপরের প্লেট নিজে থেকেই ধীরে দোলে */
-  .t3d-touch .hero .plate-wrap{animation:t3dSway 6s ease-in-out infinite alternate}
-  @keyframes t3dSway{from{transform:perspective(900px) rotateX(7deg) rotateY(-16deg)}
-    to{transform:perspective(900px) rotateX(-5deg) rotateY(16deg)}}
-  .t3d-on{transition:transform .4s ease-out,box-shadow .3s ease,opacity .8s ease!important}
-}
+.t3d .hero .plate-wrap{transform-style:preserve-3d;
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition:transform .45s ease-out}
+.t3d .hero .ring{translate:0 0 -30px}
+.t3d .hero .plate{translate:0 0 20px}
+.t3d .hero .tag-float{translate:0 0 55px}
+/* মোবাইলে উপরের প্লেট নিজে থেকেই ধীরে দোলে */
+html.t3d.t3d-touch .hero .plate-wrap{animation:t3dSway 6s ease-in-out infinite alternate!important}
+@keyframes t3dSway{from{transform:perspective(900px) rotateX(7deg) rotateY(-16deg)}
+  to{transform:perspective(900px) rotateX(-5deg) rotateY(16deg)}}
+.t3d-on{transition:transform .4s ease-out,box-shadow .3s ease,opacity .8s ease!important}
+.t3d-btn{font-size:13px;font-weight:700}
