@@ -2,7 +2,7 @@
    sw.js v2 — অফলাইন ক্যাশ, দ্রুত লোড, আপডেট, নোটিফিকেশন ক্লিক
    নতুন কিছু deploy করলে শুধু নিচের VERSION নম্বর বাড়াবেন।
    ============================================================ */
-var VERSION = 'v12';
+var VERSION = 'v13';
 var CORE = 'babycare-core-' + VERSION;
 var RUNTIME = 'babycare-runtime-' + VERSION;
 
